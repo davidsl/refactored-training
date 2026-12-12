@@ -346,14 +346,16 @@ test('showcase panel labels meet small-text contrast in both themes', async ({ p
   }
 })
 
-test('Draft badge meets small-text contrast in both themes', async ({ page }) => {
+for (const badgeName of ['Draft', 'Review']) {
+test(`${badgeName} badge meets small-text contrast in both themes`, async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('refactored-training-theme', 'light'))
   await page.goto('styling-examples')
-  const badge = page.getByText('Draft', { exact: true })
+  const badge = page.getByText(badgeName, { exact: true })
 
   for (const theme of ['light', 'dark']) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-    const contrast = await badge.evaluate(element => {
+    await page.mouse.move(0, 0)
+    const contrast = () => badge.evaluate(element => {
       const wrapper = element.closest('table')?.parentElement
       if (!wrapper) throw new Error('Badge has no table wrapper.')
       const canvas = document.createElement('canvas')
@@ -385,10 +387,13 @@ test('Draft badge meets small-text contrast in both themes', async ({ page }) =>
       const backdrop = luminance(background)
       return (Math.max(foreground, backdrop) + 0.05) / (Math.min(foreground, backdrop) + 0.05)
     })
-    expect(contrast).toBeGreaterThanOrEqual(4.5)
+    expect(await contrast()).toBeGreaterThanOrEqual(4.5)
+    await badge.hover()
+    expect(await contrast()).toBeGreaterThanOrEqual(4.5)
     if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   }
 })
+}
 
 test('motion lab previews a selected study and pauses every animation', async ({ page }) => {
   await page.goto('styling-examples')

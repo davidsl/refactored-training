@@ -1058,7 +1058,7 @@
 }
 
 .badgeReview {
-  color: var(--accent);
+  color: var(--primary-strong);
   background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
