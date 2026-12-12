@@ -232,6 +232,77 @@ test('primary routes fit a narrow mobile viewport without page-level horizontal 
   }
 })
 
+test('styling playground controls and motion examples remain usable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 })
+  await page.goto('styling-examples')
+
+  const viewModes = page.getByRole('group', { name: 'View mode examples' })
+  await viewModes.getByRole('button', { name: 'List' }).click()
+  await expect(viewModes.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(viewModes.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'false')
+
+  const motionTile = page.getByTitle('Rotational loader')
+  const initialHeight = await motionTile.evaluate(element => element.getBoundingClientRect().height)
+  await page.getByLabel('Compact mode').check()
+  await expect.poll(() => motionTile.evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(initialHeight)
+
+  const ring = motionTile.locator('div')
+  const coolColor = await ring.evaluate(element => getComputedStyle(element).borderTopColor)
+  await page.getByLabel('Warm palette loaders').check()
+  await expect.poll(() => ring.evaluate(element => getComputedStyle(element).borderTopColor)).not.toBe(coolColor)
+
+  const speed = page.getByRole('slider', { name: 'Animation speed' })
+  expect(await speed.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(160)
+  await speed.fill('1.5')
+  await expect(page.getByText('1.5x', { exact: true })).toBeVisible()
+  await expect(ring).toHaveCSS('animation-duration', '0.73s')
+  await speed.focus()
+  await page.keyboard.press('Home')
+  await expect(speed).toHaveValue('0.6')
+  await expect(speed).toHaveAttribute('aria-valuetext', '0.6 times speed')
+  await expect(ring).toHaveCSS('animation-duration', '1.83s')
+  await page.keyboard.press('End')
+  await expect(speed).toHaveValue('1.8')
+  await expect(ring).toHaveCSS('animation-duration', '0.61s')
+  await page.getByRole('button', { name: 'Reset speed' }).click()
+  await expect(speed).toHaveValue('1')
+  await expect(page.getByRole('button', { name: 'Reset speed' })).toBeDisabled()
+  await page.getByTitle('Pulsing tile loader').scrollIntoViewIfNeeded()
+  await expect(page.getByTitle('Pulsing tile loader')).toBeInViewport()
+})
+
+test('motion lab previews a selected study and pauses every animation', async ({ page }) => {
+  await page.goto('styling-examples')
+  const lab = page.getByRole('region', { name: 'Motion Lab' })
+  const dots = lab.getByRole('button', { name: 'Dots' })
+  await dots.click()
+  await expect(dots).toHaveAttribute('aria-pressed', 'true')
+  await expect(lab.getByRole('heading', { name: 'Dots', exact: true })).toBeVisible()
+  await expect(lab.getByRole('button', { name: 'Ring', exact: true })).toHaveAttribute('aria-pressed', 'false')
+
+  await lab.getByRole('button', { name: 'Pause animations' }).click()
+  await expect.poll(() => dots.locator('div span').first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe('paused')
+  const sweep = lab.getByRole('button', { name: 'Sweep' }).locator('div')
+  await expect.poll(() => sweep.evaluate(element => getComputedStyle(element, '::before').animationPlayState)).toBe('paused')
+  await lab.getByRole('button', { name: 'Resume animations' }).click()
+  await expect.poll(() => dots.locator('div span').first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe('running')
+
+  const tiles = lab.getByRole('button', { name: 'Tiles' })
+  await tiles.click()
+  await expect(tiles).toHaveAttribute('aria-pressed', 'true')
+  await expect(lab.getByRole('heading', { name: 'Tiles', exact: true })).toBeVisible()
+  await expect(tiles.locator('div span')).toHaveCount(4)
+})
+
+test('motion lab respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('styling-examples')
+  const lab = page.getByRole('region', { name: 'Motion Lab' })
+  await expect(lab.getByText('Animations are turned off to respect your reduced-motion preference.')).toBeVisible()
+  await expect(lab.getByRole('button', { name: 'Ring', exact: true }).locator('div')).toHaveCSS('animation-name', 'none')
+  await expect(lab.getByRole('button', { name: 'Tiles' }).locator('div span').first()).toHaveCSS('animation-name', 'none')
+})
+
 test('Bergen region pack selects Bergen clues and recenters the map', async ({ page }) => {
   await page.goto('./')
   const mapElement = page.locator('arcgis-map')
