@@ -149,6 +149,28 @@ test('theme toggle updates the document theme', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
+test('the app remains usable when theme storage is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new DOMException('Storage blocked', 'SecurityError') },
+    })
+  })
+  await page.goto('about')
+  await expect(page.getByRole('heading', { name: 'About This Site' })).toBeVisible()
+  const initialTheme = await page.locator('html').getAttribute('data-theme')
+  await page.getByRole('button', { name: /Switch to (?:dark|light) mode/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', initialTheme === 'dark' ? 'light' : 'dark')
+})
+
+test('keyboard users can skip navigation to the main content', async ({ page }) => {
+  await page.goto('about')
+  await page.keyboard.press('Tab')
+  const skipLink = page.getByRole('link', { name: 'Skip to main content' })
+  await expect(skipLink).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+})
+
 test('mobile navigation closes on Escape and outside click', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('about')
@@ -192,6 +214,29 @@ test('leaderboard request failures offer retry instead of an empty state', async
   await retryButton.click()
   await expect.poll(() => requestCount).toBe(initialRequestCount + 1)
   await expect(retryButton).toBeVisible()
+})
+
+test('leaderboard retry displays results when the API recovers', async ({ page }) => {
+  let apiAvailable = false
+  await page.route('**/GameResults', async route => {
+    if (!apiAvailable) {
+      await route.fulfill({ status: 503 })
+    } else {
+      await route.fulfill({
+        json: [{
+          gameResultId: 1, playerName: 'Player', difficulty: 'Beginner', result: 'Win',
+          durationSeconds: 30, boardWidth: 8, boardHeight: 8, minesCount: 10,
+          movesCount: 12, score: 321, playedAtUtc: '2026-01-01T00:00:00Z',
+        }],
+      })
+    }
+  })
+  await page.goto('leaderboard')
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  apiAvailable = true
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+  await expect(page.getByRole('cell', { name: '321' })).toBeVisible()
 })
 
 test('Minesweeper restores active and custom settings after reload', async ({ page }) => {

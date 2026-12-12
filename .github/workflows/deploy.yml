@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+  pull_request:
 
 permissions:
   contents: read
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 
 jobs:
-  build-and-deploy:
+  check:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,25 +21,59 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+          cache-dependency-path: refactored-training/package-lock.json
 
       - name: Install dependencies
         run: |
           cd refactored-training
-          npm install
+          npm ci
+
+      - name: Lint
+        run: |
+          cd refactored-training
+          npm run lint
+
+      - name: Unit tests
+        run: |
+          cd refactored-training
+          npm test
 
       - name: Build
         run: |
           cd refactored-training
           npm run build
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Verify ArcGIS runtime asset
+        working-directory: refactored-training
+        run: node -e "require('node:fs').accessSync(require('node:path').join('dist', 'assets', 'esri', 'geometry', 'support', 'pe-wasm.wasm'))"
 
-      - name: Upload artifact
+      - name: Install browser
+        run: |
+          cd refactored-training
+          npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: |
+          cd refactored-training
+          npm run test:e2e
+
+      - name: Upload built site
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./refactored-training/dist
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Deploy to GitHub Pages
         id: deployment

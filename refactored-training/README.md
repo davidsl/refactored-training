@@ -54,6 +54,8 @@ The unit suite uses Vitest. End-to-end checks use Playwright and start their own
 npx playwright install chromium
 ```
 
+The map browser checks require network access to ArcGIS services. The leaderboard browser checks intercept API requests and do not modify real records. The GitHub Pages workflow runs lint, unit tests, the build, and browser tests with Node 24 on pull requests and before deployment.
+
 ## Build and deployment
 
 ```sh
@@ -62,3 +64,7 @@ npm run preview
 ```
 
 The build is configured for deployment under `/refactored-training/`. If deploying at a different path, update `base` in `vite.config.ts` and ensure the host serves the app's fallback page for client-side routes.
+
+The Pages workflow currently deploys pushes to `master`; the Azure API workflow currently targets `main`. Confirm the intended release branch before changing either trigger. Configure `VITE_API_BASE_URL` when building the frontend for a separate API, and allow the deployed frontend origin in the API's CORS settings. See `../RefactoredWebapi/DEPLOYMENT_TODO.md` for Azure prerequisites; keep credentials in deployment secrets or service configuration, not frontend build variables.
+
+Before a release, verify a direct visit and refresh on a nested route, the map and its assets, and leaderboard loading from the configured API. Use isolated test data and obtain authorization before testing API writes. If a release fails, redeploy a previously verified artifact or commit using the host's normal release process.
