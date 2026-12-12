@@ -316,6 +316,79 @@ test('styling playground controls and motion examples remain usable on mobile', 
   await expect(page.getByTitle('Pulsing tile loader')).toBeInViewport()
 })
 
+test('showcase panel labels meet small-text contrast in both themes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('refactored-training-theme', 'light'))
+  await page.goto('styling-examples')
+
+  for (const theme of ['light', 'dark']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    const labels = page.locator('p').filter({ hasText: /^0[1-4] \/ / })
+    await expect(labels).toHaveCount(4)
+    const contrasts = await labels.evaluateAll(elements => elements.map(element => {
+      const panel = element.closest('article, section')
+      if (!panel) throw new Error('Panel label has no panel.')
+      const luminance = (color: string) => {
+        const channels = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
+        if (!channels) throw new Error(`Unexpected color: ${color}`)
+        const linear = channels.slice(1).map(value => {
+          const channel = Number(value) / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+      }
+      const text = luminance(getComputedStyle(element).color)
+      const background = luminance(getComputedStyle(panel).backgroundColor)
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05)
+    }))
+    for (const contrast of contrasts) expect(contrast).toBeGreaterThanOrEqual(4.5)
+    if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  }
+})
+
+test('Draft badge meets small-text contrast in both themes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('refactored-training-theme', 'light'))
+  await page.goto('styling-examples')
+  const badge = page.getByText('Draft', { exact: true })
+
+  for (const theme of ['light', 'dark']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    const contrast = await badge.evaluate(element => {
+      const wrapper = element.closest('table')?.parentElement
+      if (!wrapper) throw new Error('Badge has no table wrapper.')
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas is unavailable.')
+      const layers: Element[] = []
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        layers.push(node)
+        if (node === wrapper) break
+      }
+      for (const layer of layers.reverse()) {
+        context.fillStyle = getComputedStyle(layer).backgroundColor
+        context.fillRect(0, 0, 1, 1)
+      }
+      const background = context.getImageData(0, 0, 1, 1).data
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = getComputedStyle(element).color
+      context.fillRect(0, 0, 1, 1)
+      const text = context.getImageData(0, 0, 1, 1).data
+      const luminance = (color: Uint8ClampedArray) => {
+        const linear = Array.from(color.slice(0, 3), value => {
+          const channel = value / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+      }
+      const foreground = luminance(text)
+      const backdrop = luminance(background)
+      return (Math.max(foreground, backdrop) + 0.05) / (Math.min(foreground, backdrop) + 0.05)
+    })
+    expect(contrast).toBeGreaterThanOrEqual(4.5)
+    if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  }
+})
+
 test('motion lab previews a selected study and pauses every animation', async ({ page }) => {
   await page.goto('styling-examples')
   const lab = page.getByRole('region', { name: 'Motion Lab' })

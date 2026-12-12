@@ -734,7 +734,7 @@
 .eyebrow,
 .panelEyebrow {
   margin: 0;
-  color: var(--accent);
+  color: var(--primary-strong);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -1063,7 +1063,7 @@
 }
 
 .badgeDraft {
-  color: var(--text-muted);
+  color: var(--primary-strong);
   background: color-mix(in srgb, var(--text-muted) 13%, transparent);
 }
 
