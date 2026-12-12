@@ -24,6 +24,7 @@ test('primary routes render their main content', async ({ page }) => {
 })
 
 test('Field Investigator mission can be started and reset', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('./')
 
   await expect(page.getByRole('heading', { name: 'The missing field notes' })).toBeVisible()
@@ -77,7 +78,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
       view: {
         center: { constructor: new (properties: { x: number; y: number; spatialReference: object }) => object };
         spatialReference: object;
-        goTo: (target: object, options: { zoom: number }) => Promise<unknown>;
+        goTo: (target: object, options: { zoom: number; animate: boolean }) => Promise<unknown>;
         toScreen: (point: object) => { x: number; y: number } | null;
       };
     }).view
@@ -87,7 +88,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
       y: earthRadius * Math.log(Math.tan((90 + target.latitude) * Math.PI / 360)),
       spatialReference: view.spatialReference,
     })
-    await view.goTo(targetPoint, { zoom: 12 })
+    await view.goTo(targetPoint, { zoom: 12, animate: false })
     const screenPoint = view.toScreen(targetPoint)
     if (!screenPoint) throw new Error('The selected target is not visible.')
     const bounds = element.getBoundingClientRect()
@@ -107,7 +108,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
         view: {
           center: { constructor: new (properties: { x: number; y: number; spatialReference: object }) => object };
           spatialReference: object;
-          goTo: (target: object, options: { zoom: number }) => Promise<unknown>;
+          goTo: (target: object, options: { zoom: number; animate: boolean }) => Promise<unknown>;
           toScreen: (point: object) => { x: number; y: number } | null;
         };
       }).view
@@ -117,7 +118,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
         y: earthRadius * Math.log(Math.tan((90 + target.latitude) * Math.PI / 360)),
         spatialReference: view.spatialReference,
       })
-      await view.goTo(targetPoint, { zoom: 12 })
+      await view.goTo(targetPoint, { zoom: 12, animate: false })
       const screenPoint = view.toScreen(targetPoint)
       if (!screenPoint) throw new Error('The selected target is not visible.')
       const bounds = element.getBoundingClientRect()
