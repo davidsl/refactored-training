@@ -37,6 +37,8 @@ The backend must be running and its HTTPS certificate trusted by the browser. If
 - `/table` - Reusable table demo
 - `/styling-examples` - Component and motion examples
 
+In Field Investigator, guesses must be within 100 metres of the active note and within the selected difficulty's on-screen hit radius.
+
 ## Checks
 
 ```sh

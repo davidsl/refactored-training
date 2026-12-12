@@ -490,6 +490,43 @@ test('keyboard map controls pan and submit a map-center guess', async ({ page })
   await expect(page.getByLabel('Field notes found: 1 of 3')).toBeVisible()
 })
 
+test('zoomed-out center guesses must still be geographically close to the active note', async ({ page }) => {
+  await page.goto('./')
+  const mapElement = page.locator('arcgis-map')
+  await mapElement.evaluate(async element => {
+    await (element as HTMLElement & { viewOnReady: () => Promise<void> }).viewOnReady()
+  })
+  await expect(page.getByText('Loading map...')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Expert' }).check()
+  await page.getByRole('button', { name: 'Start investigation' }).click()
+  const clueText = await page.getByText(/^Clue 1:/).textContent()
+  const target = FIELD_NOTE_LOCATIONS.find(item => clueText?.includes(item.clue))
+  if (!target) throw new Error('The active clue does not match a location.')
+
+  const goToCenter = async (longitude: number, latitude: number) => {
+    await mapElement.evaluate(async (element, center) => {
+      const view = (element as HTMLElement & {
+        view: { goTo: (target: object, options: object) => Promise<unknown> };
+      }).view
+      await view.goTo({ center, zoom: 6 }, { animate: false })
+    }, [longitude, latitude])
+  }
+
+  const center = FIELD_NOTE_LOCATION_PACKS.oslofjord.center
+  await goToCenter(center.longitude, center.latitude)
+  const checkCenter = page.getByRole('button', { name: 'Check map center' })
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await checkCenter.click()
+    await expect(page.getByLabel('Field notes found: 0 of 3')).toBeVisible()
+    await expect(page.getByText(/^Clue 1:/)).toBeVisible()
+    await expect(page.getByText(/No field note here\./)).toBeVisible()
+  }
+
+  await goToCenter(target.longitude, target.latitude)
+  await checkCenter.click()
+  await expect(page.getByLabel('Field notes found: 1 of 3')).toBeVisible()
+})
+
 test('mission controls remain reachable on a short narrow viewport at high zoom', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 })
   await page.goto('./')
