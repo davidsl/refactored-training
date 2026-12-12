@@ -264,6 +264,60 @@ test('Minesweeper restores active and custom settings after reload', async ({ pa
   await expect(page.getByRole('spinbutton', { name: 'Bombs' })).toHaveValue('35')
 })
 
+test('Serotonin Farm restores and saves progress', async ({ page }) => {
+  await page.goto('about')
+  await page.evaluate(() => localStorage.setItem('clickingGameSaveV2', JSON.stringify({
+    points: 125, lifetime: 200, cortisol: 0,
+    levels: { click: 0, cursor: 0, farm: 0, factory: 0 },
+    soundEnabled: false, hapticsEnabled: false,
+  })))
+  await page.goto('clicking-game')
+  await expect(page.getByText('Total Serotonin').locator('..').getByText('125.0')).toBeVisible()
+  await page.getByRole('button', { name: 'Sound off' }).click()
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem('clickingGameSaveV2') ?? '{}').soundEnabled
+  )).toBe(true)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sound on' })).toBeVisible()
+  await expect(page.getByText('Total Serotonin').locator('..').getByText('125.0')).toBeVisible()
+})
+
+test('Serotonin Farm preserves an unreadable saved game', async ({ page }) => {
+  for (const saved of ['{', '{"levels":[]}']) {
+    await page.goto('about')
+    await page.evaluate(value => localStorage.setItem('clickingGameSaveV2', value), saved)
+    await page.goto('clicking-game')
+    await expect(page.getByRole('alert')).toContainText('Saved progress could not be loaded')
+    await page.getByRole('button', { name: 'Main click button' }).click()
+    await expect(page.getByText('Total Serotonin').locator('..').getByText('1.0')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('clickingGameSaveV2'))).toBe(saved)
+  }
+})
+
+for (const failingOperation of ['getItem', 'setItem'] as const) {
+  test(`Serotonin Farm stays usable when storage ${failingOperation} fails`, async ({ page }) => {
+    await page.addInitScript(operation => {
+      if (operation === 'getItem') {
+        const original = Storage.prototype.getItem
+        Storage.prototype.getItem = function (key: string) {
+          if (key === 'clickingGameSaveV2') throw new DOMException('Storage blocked', 'SecurityError')
+          return original.call(this, key)
+        }
+      } else {
+        const original = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key: string, value: string) {
+          if (key === 'clickingGameSaveV2') throw new DOMException('Storage blocked', 'SecurityError')
+          return original.call(this, key, value)
+        }
+      }
+    }, failingOperation)
+    await page.goto('clicking-game')
+    await expect(page.getByRole('alert')).toContainText('Progress will not be saved in this session.')
+    await page.getByRole('button', { name: 'Main click button' }).click()
+    await expect(page.getByText('Total Serotonin').locator('..').getByText('1.0')).toBeVisible()
+  })
+}
+
 test('primary routes fit a narrow mobile viewport without page-level horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 })
 

@@ -26,6 +26,8 @@ VITE_API_BASE_URL=https://localhost:7164
 
 The backend must be running and its HTTPS certificate trusted by the browser. If it is unavailable, the leaderboard shows a retry action and game-result requests surface an error alert.
 
+Serotonin Farm stores progress locally. If the save cannot be read or written, the game warns that the current session will not be saved; an unreadable existing save is left untouched.
+
 ## Routes
 
 - `/` - Field Investigator map game with regional location packs, search, and location controls
@@ -65,6 +67,6 @@ npm run preview
 
 The build is configured for deployment under `/refactored-training/`. If deploying at a different path, update `base` in `vite.config.ts` and ensure the host serves the app's fallback page for client-side routes.
 
-The Pages workflow currently deploys pushes to `master`; the Azure API workflow currently targets `main`. Confirm the intended release branch before changing either trigger. Configure `VITE_API_BASE_URL` when building the frontend for a separate API, and allow the deployed frontend origin in the API's CORS settings. See `../RefactoredWebapi/DEPLOYMENT_TODO.md` for Azure prerequisites; keep credentials in deployment secrets or service configuration, not frontend build variables.
+The Pages workflow currently deploys pushes to `master`; the Azure API workflow currently targets `main`. Confirm the intended release branch before changing either trigger. For a separate API, set the GitHub Actions repository variable `VITE_API_BASE_URL` to its public HTTPS origin before building, and allow the deployed frontend origin in the API's CORS settings. An unset variable uses the frontend origin. Vite embeds this value in the public build; never put credentials in it. See `../RefactoredWebapi/DEPLOYMENT_TODO.md` for Azure prerequisites.
 
 Before a release, verify a direct visit and refresh on a nested route, the map and its assets, and leaderboard loading from the configured API. Use isolated test data and obtain authorization before testing API writes. If a release fails, redeploy a previously verified artifact or commit using the host's normal release process.
