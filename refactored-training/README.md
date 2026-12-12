@@ -26,6 +26,8 @@ VITE_API_BASE_URL=https://localhost:7164
 
 The backend must be running and its HTTPS certificate trusted by the browser. If it is unavailable, the leaderboard shows a retry action and game-result requests surface an error alert.
 
+Serotonin Farm stores progress locally. If the save cannot be read or written, the game warns that the current session will not be saved; an unreadable existing save is left untouched.
+
 ## Routes
 
 - `/` - Field Investigator map game with regional location packs, search, and location controls
@@ -36,6 +38,8 @@ The backend must be running and its HTTPS certificate trusted by the browser. If
 - `/spy-game` - Top Secret Spies
 - `/table` - Reusable table demo
 - `/styling-examples` - Component and motion examples
+
+In Field Investigator, guesses must be within 100 metres of the active note and within the selected difficulty's on-screen hit radius.
 
 ## Checks
 
@@ -52,6 +56,8 @@ The unit suite uses Vitest. End-to-end checks use Playwright and start their own
 npx playwright install chromium
 ```
 
+The map browser checks require network access to ArcGIS services. The leaderboard browser checks intercept API requests and do not modify real records. The GitHub Pages workflow runs lint, unit tests, the build, and browser tests with Node 24 on pull requests and before deployment.
+
 ## Build and deployment
 
 ```sh
@@ -60,3 +66,7 @@ npm run preview
 ```
 
 The build is configured for deployment under `/refactored-training/`. If deploying at a different path, update `base` in `vite.config.ts` and ensure the host serves the app's fallback page for client-side routes.
+
+The Pages workflow currently deploys pushes to `master`; the Azure API workflow currently targets `main`. Confirm the intended release branch before changing either trigger. For a separate API, set the GitHub Actions repository variable `VITE_API_BASE_URL` to its public HTTPS origin before building, and allow the deployed frontend origin in the API's CORS settings. An unset variable uses the frontend origin. Vite embeds this value in the public build; never put credentials in it. See `../RefactoredWebapi/DEPLOYMENT_TODO.md` for Azure prerequisites.
+
+Before a release, verify a direct visit and refresh on a nested route, the map and its assets, and leaderboard loading from the configured API. Use isolated test data and obtain authorization before testing API writes. If a release fails, redeploy a previously verified artifact or commit using the host's normal release process.

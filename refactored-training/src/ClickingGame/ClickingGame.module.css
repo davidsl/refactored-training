@@ -37,6 +37,11 @@
   color: var(--text-muted);
 }
 
+.header .saveWarning {
+  color: var(--danger);
+  font-weight: 700;
+}
+
 .headerControls {
   display: inline-flex;
   align-items: center;

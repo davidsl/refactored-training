@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from '../StylingExamples.module.css';
 import DemoButton from './DemoButton';
 
@@ -15,9 +15,15 @@ const ControlsPanel: React.FC<ControlsPanelProps> = ({
   onCompactModeChange,
   onWarmPaletteChange,
 }) => {
+  const [viewMode, setViewMode] = useState('Grid');
+
   return (
-    <article className={styles.panel}>
-      <h3>Controls</h3>
+    <article className={`${styles.panel} ${styles.controlsPanel}`}>
+      <div className={styles.panelHeading}>
+        <div><p className={styles.panelEyebrow}>01 / INTERACTIONS</p><h3>Controls</h3></div>
+        <span className={styles.panelIcon} aria-hidden="true">↗</span>
+      </div>
+      <p className={styles.panelDescription}>The little things you click, select, and switch.</p>
 
       <div className={styles.controlsSection}>
         <p className={styles.controlsLabel}>Buttons</p>
@@ -48,16 +54,18 @@ const ControlsPanel: React.FC<ControlsPanelProps> = ({
 
       <div className={styles.controlsSection}>
         <p className={styles.controlsLabel}>View mode</p>
-        <div className={styles.segmentGroup} role="radiogroup" aria-label="View mode examples">
-          <button type="button" className={`${styles.segmentButton} ${styles.segmentButtonActive}`} aria-pressed="true">
-            Grid
-          </button>
-          <button type="button" className={styles.segmentButton} aria-pressed="false">
-            List
-          </button>
-          <button type="button" className={styles.segmentButton} aria-pressed="false">
-            Split
-          </button>
+        <div className={styles.segmentGroup} role="group" aria-label="View mode examples">
+          {['Grid', 'List', 'Split'].map(mode => (
+            <button
+              key={mode}
+              type="button"
+              className={`${styles.segmentButton} ${viewMode === mode ? styles.segmentButtonActive : ''}`}
+              aria-pressed={viewMode === mode}
+              onClick={() => setViewMode(mode)}
+            >
+              {mode}
+            </button>
+          ))}
         </div>
       </div>
 
