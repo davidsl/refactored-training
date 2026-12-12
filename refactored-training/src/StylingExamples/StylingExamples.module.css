@@ -168,7 +168,7 @@
 
 .primaryButton {
   background: linear-gradient(120deg, var(--primary), var(--primary-strong));
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .ghostButton {

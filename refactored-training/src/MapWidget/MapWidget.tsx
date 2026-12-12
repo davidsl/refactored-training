@@ -481,7 +481,7 @@ function MapWidget() {
         zoom={selectedPack.zoom}
       >
         <arcgis-search
-          slot="top-left"
+          slot="top-right"
           all-placeholder="Search addresses and places"
           label="Search map locations"
         />

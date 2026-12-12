@@ -28,7 +28,7 @@
 
 .header h2 {
   margin: 0;
-  font-size: clamp(1.18rem, 2vw, 1.72rem);
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
 }
 
 .header p {

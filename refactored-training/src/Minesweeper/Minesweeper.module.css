@@ -11,12 +11,12 @@
   background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 5%, var(--surface-strong)), color-mix(in srgb, var(--accent) 4%, var(--surface)));
   color: var(--text-strong);
   overflow: hidden;
-  padding: 1rem;
+  padding: 1.4rem;
 }
 
 .pageTitle {
   margin: 0;
-  font-size: clamp(1.3rem, 2.3vw, 1.9rem);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
   line-height: 1.1;
 }
 
@@ -33,7 +33,7 @@
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   align-items: start;
-  gap: 0.62rem;
+  gap: 1rem;
 }
 
 .controlRail {
@@ -54,7 +54,7 @@
 }
 
 .panelCard {
-  padding: 0.62rem;
+  padding: 0.85rem;
   display: grid;
   gap: 0.48rem;
 }
@@ -93,7 +93,7 @@
 .selectedButton {
   background: linear-gradient(130deg, var(--primary), var(--primary-strong)) !important;
   border-color: transparent;
-  color: #fff !important;
+  color: var(--on-primary) !important;
 }
 
 .customizeToggle {
@@ -184,7 +184,7 @@
   grid-column: 1 / -1;
   background: linear-gradient(130deg, var(--primary), var(--primary-strong));
   border-color: transparent;
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .statusRow {
@@ -454,7 +454,7 @@
 .overlayButtonPrimary {
   background: linear-gradient(130deg, var(--primary), var(--primary-strong));
   border-color: transparent;
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .boardScaleHint {
