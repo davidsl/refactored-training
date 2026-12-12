@@ -2,6 +2,313 @@
   height: 100%;
   width: 100%;
   position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: #273232;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.missionPanel {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 4;
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  width: min(24rem, calc(100% - 2.5rem));
+  max-height: calc(100% - 2.5rem);
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-strong) 97%, transparent);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-strong);
+  backdrop-filter: blur(12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
+.missionEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.missionEyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 2px;
+  flex: 0 0 auto;
+  background: currentColor;
+}
+
+.missionPanel h1 {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+  line-height: 1.12;
+}
+
+.missionObjective,
+.missionClue {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.locationPackSelector {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.locationPackSelect {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+}
+
+.locationPackSelect:focus-visible {
+  outline: 3px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.difficultySelector {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.difficultySelector legend {
+  margin-bottom: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.difficultyOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.difficultyOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.difficultyOption input {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.difficultyOption:has(input:checked) {
+  border-color: color-mix(in srgb, var(--primary) 65%, var(--border));
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-strong));
+  color: var(--text-strong);
+}
+
+.difficultyOption:focus-within {
+  outline: 3px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.missionClue {
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-strong));
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.clueAreaButton {
+  justify-self: start;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface-strong));
+  color: var(--text-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clueAreaButton:hover {
+  background: color-mix(in srgb, var(--primary) 15%, var(--surface-strong));
+}
+
+.clueAreaButton:focus-visible {
+  outline: 3px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.keyboardMapControls {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+
+.mapPanControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  width: 100%;
+}
+
+.mapPanControls button {
+  min-height: 2rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface-strong));
+  color: var(--text-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mapPanControls button:focus-visible {
+  outline: 3px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.missionProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.missionStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.roundSummary {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.2rem;
+}
+
+.roundSummary h2 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.roundSummary dl {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.roundSummary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.roundSummary dt {
+  color: var(--text-muted);
+}
+
+.roundSummary dd {
+  margin: 0;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.roundSummaryTotal {
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--border);
+  font-weight: 800;
+}
+
+.missionProgress strong {
+  color: var(--text-strong);
+  font-family: 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.missionStatus {
+  color: var(--primary-strong);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.missionFeedback {
+  color: var(--text-strong);
+  font-size: 0.86rem;
+}
+
+.missionNote {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.missionButton {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-self: stretch;
+  min-height: 2.9rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #245f63;
+  border-radius: 8px;
+  background: #245f63;
+  color: #fff;
+  box-shadow: 0 0 0 0.5rem var(--surface-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.missionButton:hover {
+  filter: brightness(1.08);
+}
+
+.missionButton:focus-visible {
+  outline: 3px solid var(--focus-outline);
+  outline-offset: 2px;
 }
 
 .sceneView {
@@ -11,15 +318,145 @@
   overflow: hidden;
 }
 
-.sceneView arcgis-layer-list {
-  width: min(20rem, calc(100vw - 3rem));
-  max-height: min(32rem, calc(100% - 2rem));
+.clickPulse {
+  position: absolute;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff2c5;
+  border-radius: 50%;
+  background: #e1a44f;
+  box-shadow: 0 0 0 4px rgba(225, 164, 79, 0.28);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: clickPulseCore 850ms ease-out forwards;
+}
+
+.clickPulse::before,
+.clickPulse::after {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid #ffe3a1;
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+  animation: clickPulseRing 850ms ease-out forwards;
+}
+
+.clickPulse::after {
+  animation-delay: 120ms;
+}
+
+@keyframes clickPulseCore {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+}
+
+@keyframes clickPulseRing {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(3.5);
+  }
+}
+
+.sceneView arcgis-search {
+  width: min(21rem, calc(100vw - 4rem));
   margin: 1rem;
 }
 
+.sceneView arcgis-locate {
+  margin: 1rem;
+}
+
+.mapStatus {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 5;
+  display: grid;
+  gap: 0.55rem;
+  width: max-content;
+  max-width: calc(100% - 1.7rem);
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-strong) 94%, transparent);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.85rem;
+}
+
+.mapStatus p {
+  color: var(--text-strong);
+}
+
+.mapStatus button {
+  justify-self: start;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-strong));
+  color: var(--primary-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 800px) {
-  .sceneView arcgis-layer-list {
-    width: min(17rem, calc(100vw - 2rem));
+  .missionPanel {
+    top: 4.5rem;
+    left: 0.75rem;
+    gap: 0.65rem;
+    width: min(22rem, calc(100% - 1.5rem));
+    max-height: calc(100% - 5.25rem);
+    padding: 1.1rem;
+  }
+
+  .missionStats {
+    gap: 0.35rem 0.55rem;
+  }
+
+  .missionPanel h1 {
+    font-size: 1.55rem;
+  }
+
+  .sceneView arcgis-search {
+    width: min(20rem, calc(100vw - 7rem));
     margin: 0.5rem;
+  }
+
+  .sceneView arcgis-locate {
+    margin: 0.5rem;
+  }
+
+  .mapStatus {
+    left: 0.5rem;
+    bottom: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clickPulse,
+  .clickPulse::before,
+  .clickPulse::after {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
   }
 }

@@ -1,5 +1,5 @@
 .headerContainer {
-  width: min(1320px, calc(100% - 2.5rem));
+  width: min(1600px, calc(100% - 3rem));
   color: var(--header-link-color);
   display: flex;
   justify-content: space-between;
@@ -10,8 +10,8 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
-  padding: 0.55rem 0.75rem;
-  border-radius: 18px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 14px;
   border: 1px solid var(--header-border);
   background: var(--header-bg);
   box-shadow: var(--header-shadow);
@@ -34,24 +34,24 @@
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 0.62rem;
+  gap: 0.7rem;
   color: var(--header-link-color);
   text-decoration: none;
 }
 
 .brandMark {
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: 9px;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
   background:
-    linear-gradient(90deg, transparent 42%, rgba(255, 255, 255, 0.88) 42% 57%, transparent 57%),
-    linear-gradient(0deg, transparent 42%, rgba(255, 255, 255, 0.88) 42% 57%, transparent 57%),
-    linear-gradient(140deg, var(--primary), var(--primary-strong));
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 28%, transparent);
+    radial-gradient(circle, #f8f6ea 0 12%, transparent 14%),
+    linear-gradient(45deg, transparent 46%, #f8f6ea 47% 53%, transparent 54%),
+    #245f63;
+  box-shadow: inset 0 0 0 4px #245f63, inset 0 0 0 5px rgba(255, 255, 255, 0.55);
 }
 
 .brandName {
-  font-family: 'Sora', sans-serif;
+  font-family: 'Manrope', sans-serif;
   font-size: 0.98rem;
   font-weight: 700;
   white-space: nowrap;
@@ -150,7 +150,7 @@
   color: var(--header-link-color);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   padding: 0.52rem 0.58rem;
   border-radius: 10px;
   transition: background var(--motion-nav-quick), color var(--motion-nav-quick), transform var(--motion-nav-quick), box-shadow var(--motion-nav-quick);
@@ -158,12 +158,13 @@
 
 .navMenu .navLinkActive {
   background: var(--header-link-hover-bg);
-  box-shadow: inset 0 -2px 0 var(--primary);
+  color: var(--primary-strong);
+  box-shadow: none;
 }
 
 .themeToggle {
   border: 1px solid var(--header-button-border);
-  background: transparent;
+  background: var(--header-button-bg);
   color: var(--header-link-color);
   cursor: pointer;
 }
@@ -174,7 +175,7 @@
   background: var(--header-link-hover-bg);
   color: var(--header-link-color);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
 }
 
 @media (max-width: 1040px) {

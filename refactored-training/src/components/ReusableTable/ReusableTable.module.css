@@ -26,10 +26,11 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 24%, var(--surface-strong)), color-mix(in srgb, var(--primary-strong) 28%, var(--surface-strong)));
-  color: var(--text-strong);
-  font-size: 0.86rem;
-  letter-spacing: 0.01em;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface-strong));
+  color: var(--primary-strong);
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   border-bottom: 1px solid var(--border);
 }
 
@@ -59,13 +60,13 @@
 
 .table th,
 .table td {
-  padding: 0.62rem 0.82rem;
+  padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
 
 .table tbody tr:nth-child(even) {
-  background: rgba(127, 146, 180, 0.08);
+  background: color-mix(in srgb, var(--primary) 3%, var(--surface-strong));
 }
 
 .table tbody tr:hover {
