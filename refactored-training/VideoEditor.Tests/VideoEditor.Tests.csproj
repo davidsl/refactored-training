@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\VideoEditor\Timecode.cs" Link="Timecode.cs" />
+    <Compile Include="..\VideoEditor\MediaTools.cs" Link="MediaTools.cs" />
+    <Compile Include="..\VideoEditor\ExportFileName.cs" Link="ExportFileName.cs" />
+    <Compile Include="..\VideoEditor\MatchDetailsStore.cs" Link="MatchDetailsStore.cs" />
+  </ItemGroup>
+</Project>

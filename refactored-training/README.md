@@ -2,6 +2,36 @@
 
 A React, TypeScript, and Vite application with an ArcGIS map, Minesweeper, a leaderboard, and several interactive demos and games.
 
+## Windows video editor
+
+The separate `VideoEditor` Windows app cuts a local MP4 into another MP4 without uploading it or re-encoding it. Open a video using the button or by dropping one MP4 on the drop target. It reads and writes files incrementally, making it suitable for long videos. Enter start and end times as `HH:MM:SS`; hours can exceed 23. The requested clip length updates as the times change. Use **Show milliseconds** to edit fractional seconds; their values are retained when hidden, and the clip length is rounded when necessary. The five-second buttons adjust either time, stopping at zero and the video duration. Fast stream-copy cuts are keyframe-dependent, so the actual beginning and end may differ from the requested timestamps. The first video stream and all audio streams are included; other streams are not copied.
+
+Select **Clear video** to remove the current selection and reset the timestamps without changing the source file.
+
+Enter the tournament, round, player names, and characters to update the suggested export filename. **Swap players** exchanges both names and characters. Blank fields appear as placeholders. A warning appears when the suggested filename, including `.mp4`, exceeds 100 characters; it does not prevent export. The save dialog still lets you change the filename or destination; Windows-invalid filename characters must be removed from the match details first. Match details stay in the form when changing or clearing the input video and are saved on exit in `%LOCALAPPDATA%\SimpleVideoEditor\match-details.json`. During export, the progress bar is an estimate based on processed video time; the final filename appears in the status when the file is ready.
+
+To run it from source on Windows:
+
+1. Install the .NET 10 SDK.
+2. Obtain a Windows FFmpeg build containing both `ffmpeg.exe` and `ffprobe.exe` (see [FFmpeg downloads](https://ffmpeg.org/download.html)), and put their folder on `PATH`.
+3. Run `dotnet run --project VideoEditor`.
+
+To make a portable Windows x64 build, run:
+
+```powershell
+dotnet publish VideoEditor\VideoEditor.csproj -c Release -r win-x64 --self-contained true
+```
+
+Copy `ffmpeg.exe` and `ffprobe.exe` from a self-contained FFmpeg build into `VideoEditor\bin\Release\net10.0-windows\win-x64\publish` beside `VideoEditor.exe`, and distribute that folder. Alternatively, create `ffmpeg-directory.txt` beside the executable containing the absolute path to a folder with both tools; this works regardless of how the app is launched. The app searches beside itself first, then the configured folder, then `PATH`. An invalid configured folder produces an error. Follow the FFmpeg build's license and distribution requirements. Existing output files are never overwritten; failed exports do not leave a finished output file.
+
+Run the editor's timestamp and FFmpeg integration tests with:
+
+```powershell
+dotnet run --project VideoEditor.Tests -- "C:\path\to\ffmpeg\bin"
+```
+
+Omit the path to run only the timestamp tests.
+
 ## Requirements
 
 - Node.js 22.19 or newer (required by the local HTTPS certificate plugin)
