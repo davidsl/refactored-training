@@ -23,7 +23,8 @@ import {
   GIVE_UP_SCORE_PENALTY,
   getCompassDirection,
   getNearestTargetDistanceMeters,
-  isWithinHitRadius,
+  isSuccessfulGuess,
+  MAX_TARGET_DISTANCE_METERS,
   MISSION_DIFFICULTIES,
   MISSION_BEST_SCORE_KEY,
   type MissionDifficulty,
@@ -187,17 +188,19 @@ function MapWidget() {
           setClickPulse({ id: pulseId, x: screenX, y: screenY });
 
           const targetScreenPoint = view.toScreen(targetPoint);
-          if (!targetScreenPoint || !isWithinHitRadius({ x: screenX, y: screenY }, targetScreenPoint, activeRules.hitRadius)) {
-            const clickLocation = webMercatorToGeographic(mapPoint) as Point;
+          const geographicPoint = webMercatorToGeographic(mapPoint) as Point;
+          const clickLocation = geographicPoint.longitude == null || geographicPoint.latitude == null
+            ? null
+            : { longitude: geographicPoint.longitude, latitude: geographicPoint.latitude };
+          if (!targetScreenPoint || !isSuccessfulGuess(
+            { x: screenX, y: screenY }, targetScreenPoint, clickLocation, activeTarget, activeRules.hitRadius
+          )) {
             const remainingTargets = roundTargets.filter(target =>
               !resolvedTargetIdsRef.current.includes(target.id)
             );
-            const nearestDistance = clickLocation.longitude == null || clickLocation.latitude == null
+            const nearestDistance = clickLocation === null
               ? null
-              : getNearestTargetDistanceMeters(
-                { longitude: clickLocation.longitude, latitude: clickLocation.latitude },
-                remainingTargets
-              );
+              : getNearestTargetDistanceMeters(clickLocation, remainingTargets);
             const distanceHint = nearestDistance === null
               ? 'No field note here.'
               : `The closest remaining field note is ${formatDistance(nearestDistance)} away.`;
@@ -506,6 +509,7 @@ function MapWidget() {
           {tutorialMode
             ? 'Practice clues, misses, distance feedback, and recovered markers.'
             : `Search ${selectedPack.name} and recover three field notes.`}
+          {' '}Guesses must be within {MAX_TARGET_DISTANCE_METERS} m of the note and within the difficulty's screen radius.
         </p>
         {missionStatus !== 'active' && (
           <>

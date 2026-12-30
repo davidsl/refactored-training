@@ -9,6 +9,7 @@ import {
   formatDistance,
   getCompassDirection,
   getNearestTargetDistanceMeters,
+  isSuccessfulGuess,
   isWithinHitRadius,
   MISSION_DIFFICULTIES,
   MISSION_TARGET_COUNT,
@@ -17,6 +18,25 @@ import {
 describe('isWithinHitRadius', () => {
   it('accepts clicks within the target radius, including the edge', () => {
     expect(isWithinHitRadius({ x: 10, y: 10 }, { x: 46, y: 10 })).toBe(true);
+  });
+
+  describe('isSuccessfulGuess', () => {
+    const target = { longitude: 0, latitude: 0 };
+    const screenPoint = { x: 0, y: 0 };
+
+    it('accepts a nearby guess within the screen radius', () => {
+      expect(isSuccessfulGuess(screenPoint, { x: 24, y: 0 }, { longitude: 0, latitude: 0.00089 }, target, 24)).toBe(true);
+    });
+
+    it('rejects a geographically distant guess even at the same screen point', () => {
+      expect(isSuccessfulGuess(screenPoint, screenPoint, { longitude: 0, latitude: 0.00091 }, target, 24)).toBe(false);
+      expect(isSuccessfulGuess(screenPoint, screenPoint, FIELD_NOTE_LOCATION_PACKS.oslofjord.center, FIELD_NOTE_LOCATIONS[0], 24)).toBe(false);
+    });
+
+    it('rejects a nearby guess outside the screen radius or without a location', () => {
+      expect(isSuccessfulGuess(screenPoint, { x: 25, y: 0 }, target, target, 24)).toBe(false);
+      expect(isSuccessfulGuess(screenPoint, screenPoint, null, target, 24)).toBe(false);
+    });
   });
 
   it('rejects clicks outside the target radius', () => {

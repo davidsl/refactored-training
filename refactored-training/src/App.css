@@ -6,6 +6,23 @@
   overflow: hidden;
 }
 
+.skipLink {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1300;
+  padding: 0.6rem 1rem;
+  color: var(--text-strong);
+  background: var(--surface-strong);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
 .apiAlertStack {
   position: fixed;
   top: 5.8rem;

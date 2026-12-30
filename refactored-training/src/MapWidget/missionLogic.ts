@@ -192,6 +192,7 @@ export const FIELD_NOTE_LOCATION_PACKS: Record<LocationPackId, FieldNoteLocation
 };
 
 export const TARGET_HIT_RADIUS = 36;
+export const MAX_TARGET_DISTANCE_METERS = 100;
 export const MISSION_BEST_SCORE_KEY = 'field-investigator-best-score';
 export const GIVE_UP_SCORE_PENALTY = 50;
 export const MISSION_DIFFICULTIES = {
@@ -254,6 +255,18 @@ export function isWithinHitRadius(
   radius = TARGET_HIT_RADIUS
 ): boolean {
   return Math.hypot(clickPoint.x - targetPoint.x, clickPoint.y - targetPoint.y) <= radius;
+}
+
+export function isSuccessfulGuess(
+  clickPoint: ScreenPoint,
+  targetPoint: ScreenPoint,
+  clickLocation: GeographicPoint | null,
+  targetLocation: GeographicPoint,
+  radius: number
+): boolean {
+  if (!clickLocation || !isWithinHitRadius(clickPoint, targetPoint, radius)) return false;
+  const distance = getNearestTargetDistanceMeters(clickLocation, [targetLocation]);
+  return distance !== null && distance <= MAX_TARGET_DISTANCE_METERS;
 }
 
 export function calculateMissionScore(

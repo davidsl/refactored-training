@@ -34,8 +34,12 @@ const previewColumns: Array<TableColumn<PreviewRow>> = [
 
 const TablePreviewPanel: React.FC = () => {
   return (
-    <article className={styles.panel}>
-      <h3>Table Preview</h3>
+    <article className={`${styles.panel} ${styles.tablePanel}`}>
+      <div className={styles.panelHeading}>
+        <div><p className={styles.panelEyebrow}>03 / INFORMATION</p><h3>Table Preview</h3></div>
+        <span className={styles.panelIcon} aria-hidden="true">≋</span>
+      </div>
+      <p className={styles.panelDescription}>A clear view of the work in progress. Select a heading to sort.</p>
       <div className={styles.tableHolder}>
         <ReusableTable
           columns={previewColumns}

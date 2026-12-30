@@ -74,6 +74,54 @@ const defaultLevels: Record<UpgradeKey, number> = {
   factory: 0,
 };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function readSavedNumber(value: unknown): number {
+  if (value == null) return 0;
+  if (typeof value !== 'number' && typeof value !== 'string') throw new Error('Invalid saved number.');
+  const number = Number(value);
+  if (!Number.isFinite(number)) throw new Error('Invalid saved number.');
+  return number;
+}
+
+function readSavedBoolean(value: unknown): boolean {
+  if (value == null) return true;
+  if (typeof value !== 'boolean') throw new Error('Invalid saved preference.');
+  return value;
+}
+
+function readSavedGame(): { data: SaveData | null; error: string | null } {
+  try {
+    const stored = window.localStorage.getItem(SAVE_KEY);
+    if (stored === null) return { data: null, error: null };
+    const parsed: unknown = JSON.parse(stored);
+    if (!isRecord(parsed)) throw new Error('Invalid saved game.');
+    const levels = parsed.levels ?? {};
+    if (!isRecord(levels)) throw new Error('Invalid saved upgrades.');
+    return {
+      data: {
+        points: readSavedNumber(parsed.points),
+        lifetime: readSavedNumber(parsed.lifetime),
+        cortisol: readSavedNumber(parsed.cortisol),
+        levels: {
+          click: readSavedNumber(levels.click),
+          cursor: readSavedNumber(levels.cursor),
+          farm: readSavedNumber(levels.farm),
+          factory: readSavedNumber(levels.factory),
+        },
+        soundEnabled: readSavedBoolean(parsed.soundEnabled),
+        hapticsEnabled: readSavedBoolean(parsed.hapticsEnabled),
+      },
+      error: null,
+    };
+  } catch (error) {
+    console.error('Could not load the saved Serotonin Farm game.', error);
+    return { data: null, error: 'Saved progress could not be loaded. Progress will not be saved in this session.' };
+  }
+}
+
 function formatValue(value: number) {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(2)}K`;
@@ -99,74 +147,25 @@ function ClickingGame() {
   const previousPointsRef = useRef(0);
   const pointsPulseTimeoutRef = useRef<number | null>(null);
 
-  const [points, setPoints] = useState<number>(() => {
-    const stored = localStorage.getItem(SAVE_KEY);
-    if (!stored) return 0;
-    try {
-      const parsed = JSON.parse(stored) as SaveData;
-      return Number(parsed.points) || 0;
-    } catch {
-      return 0;
-    }
-  });
-  const [lifetime, setLifetime] = useState<number>(() => {
-    const stored = localStorage.getItem(SAVE_KEY);
-    if (!stored) return 0;
-    try {
-      const parsed = JSON.parse(stored) as SaveData;
-      return Number(parsed.lifetime) || 0;
-    } catch {
-      return 0;
-    }
-  });
-  const [cortisol, setCortisol] = useState<number>(() => {
-    const stored = localStorage.getItem(SAVE_KEY);
-    if (!stored) return 0;
-    try {
-      const parsed = JSON.parse(stored) as SaveData;
-      return Number(parsed.cortisol) || 0;
-    } catch {
-      return 0;
-    }
-  });
+  const [savedGame] = useState(readSavedGame);
+  const [saveError, setSaveError] = useState(savedGame.error);
+  const [points, setPoints] = useState<number>(() => Number(savedGame.data?.points) || 0);
+  const [lifetime, setLifetime] = useState<number>(() => Number(savedGame.data?.lifetime) || 0);
+  const [cortisol, setCortisol] = useState<number>(() => Number(savedGame.data?.cortisol) || 0);
   const [levels, setLevels] = useState<Record<UpgradeKey, number>>(() => {
-    const stored = localStorage.getItem(SAVE_KEY);
-    if (!stored) return defaultLevels;
-    try {
-      const parsed = JSON.parse(stored) as SaveData;
-      return {
-        click: Number(parsed.levels?.click) || 0,
-        cursor: Number(parsed.levels?.cursor) || 0,
-        farm: Number(parsed.levels?.farm) || 0,
-        factory: Number(parsed.levels?.factory) || 0,
-      };
-    } catch {
-      return defaultLevels;
-    }
+    const savedLevels = savedGame.data?.levels;
+    return {
+      click: Number(savedLevels?.click) || defaultLevels.click,
+      cursor: Number(savedLevels?.cursor) || defaultLevels.cursor,
+      farm: Number(savedLevels?.farm) || defaultLevels.farm,
+      factory: Number(savedLevels?.factory) || defaultLevels.factory,
+    };
   });
   const [clickBurst, setClickBurst] = useState(false);
   const [flareActive, setFlareActive] = useState(false);
   const [serotoninPulse, setSerotoninPulse] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
-    const stored = localStorage.getItem(SAVE_KEY);
-    if (!stored) return true;
-    try {
-      const parsed = JSON.parse(stored) as SaveData;
-      return parsed.soundEnabled ?? true;
-    } catch {
-      return true;
-    }
-  });
-  const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(() => {
-    const stored = localStorage.getItem(SAVE_KEY);
-    if (!stored) return true;
-    try {
-      const parsed = JSON.parse(stored) as SaveData;
-      return parsed.hapticsEnabled ?? true;
-    } catch {
-      return true;
-    }
-  });
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => savedGame.data?.soundEnabled ?? true);
+  const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(() => savedGame.data?.hapticsEnabled ?? true);
   const [ramSnapshot, setRamSnapshot] = useState<RamSnapshot>({
     usedMB: 0,
     totalMB: 0,
@@ -271,9 +270,20 @@ function ClickingGame() {
     .join(' ');
 
   useEffect(() => {
+    if (saveError) return;
     const saveData: SaveData = { points, lifetime, cortisol, levels, soundEnabled, hapticsEnabled };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-  }, [points, lifetime, cortisol, levels, soundEnabled, hapticsEnabled]);
+    let cancelled = false;
+    try {
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+    } catch (error) {
+      console.error('Could not save Serotonin Farm progress.', error);
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setSaveError('Progress could not be saved. Progress will not be saved in this session.');
+      });
+    }
+    return () => { cancelled = true; };
+  }, [points, lifetime, cortisol, levels, soundEnabled, hapticsEnabled, saveError]);
 
   useEffect(() => {
     const tick = window.setInterval(() => {
@@ -545,6 +555,7 @@ function ClickingGame() {
         <div>
           <h2>Serotonin Farm</h2>
           <p>Cultivate serotonin with each tap, then automate growth through lab upgrades.</p>
+          {saveError && <p className={styles.saveWarning} role="alert">{saveError}</p>}
         </div>
         <div className={styles.headerControls}>
           <div className={styles.headerUtilityRow}>

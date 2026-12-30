@@ -25,3 +25,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Windows desktop video editor build output
+VideoEditor/**/bin/
+VideoEditor/**/obj/
+VideoEditor.Tests/**/bin/
+VideoEditor.Tests/**/obj/

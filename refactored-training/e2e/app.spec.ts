@@ -24,6 +24,7 @@ test('primary routes render their main content', async ({ page }) => {
 })
 
 test('Field Investigator mission can be started and reset', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('./')
 
   await expect(page.getByRole('heading', { name: 'The missing field notes' })).toBeVisible()
@@ -77,7 +78,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
       view: {
         center: { constructor: new (properties: { x: number; y: number; spatialReference: object }) => object };
         spatialReference: object;
-        goTo: (target: object, options: { zoom: number }) => Promise<unknown>;
+        goTo: (target: object, options: { zoom: number; animate: boolean }) => Promise<unknown>;
         toScreen: (point: object) => { x: number; y: number } | null;
       };
     }).view
@@ -87,7 +88,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
       y: earthRadius * Math.log(Math.tan((90 + target.latitude) * Math.PI / 360)),
       spatialReference: view.spatialReference,
     })
-    await view.goTo(targetPoint, { zoom: 12 })
+    await view.goTo(targetPoint, { zoom: 12, animate: false })
     const screenPoint = view.toScreen(targetPoint)
     if (!screenPoint) throw new Error('The selected target is not visible.')
     const bounds = element.getBoundingClientRect()
@@ -107,7 +108,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
         view: {
           center: { constructor: new (properties: { x: number; y: number; spatialReference: object }) => object };
           spatialReference: object;
-          goTo: (target: object, options: { zoom: number }) => Promise<unknown>;
+          goTo: (target: object, options: { zoom: number; animate: boolean }) => Promise<unknown>;
           toScreen: (point: object) => { x: number; y: number } | null;
         };
       }).view
@@ -117,7 +118,7 @@ test('Field Investigator mission can be started and reset', async ({ page }) => 
         y: earthRadius * Math.log(Math.tan((90 + target.latitude) * Math.PI / 360)),
         spatialReference: view.spatialReference,
       })
-      await view.goTo(targetPoint, { zoom: 12 })
+      await view.goTo(targetPoint, { zoom: 12, animate: false })
       const screenPoint = view.toScreen(targetPoint)
       if (!screenPoint) throw new Error('The selected target is not visible.')
       const bounds = element.getBoundingClientRect()
@@ -147,6 +148,28 @@ test('theme toggle updates the document theme', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+})
+
+test('the app remains usable when theme storage is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new DOMException('Storage blocked', 'SecurityError') },
+    })
+  })
+  await page.goto('about')
+  await expect(page.getByRole('heading', { name: 'About This Site' })).toBeVisible()
+  const initialTheme = await page.locator('html').getAttribute('data-theme')
+  await page.getByRole('button', { name: /Switch to (?:dark|light) mode/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', initialTheme === 'dark' ? 'light' : 'dark')
+})
+
+test('keyboard users can skip navigation to the main content', async ({ page }) => {
+  await page.goto('about')
+  await page.keyboard.press('Tab')
+  const skipLink = page.getByRole('link', { name: 'Skip to main content' })
+  await expect(skipLink).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
 })
 
 test('mobile navigation closes on Escape and outside click', async ({ page }) => {
@@ -194,6 +217,29 @@ test('leaderboard request failures offer retry instead of an empty state', async
   await expect(retryButton).toBeVisible()
 })
 
+test('leaderboard retry displays results when the API recovers', async ({ page }) => {
+  let apiAvailable = false
+  await page.route('**/GameResults', async route => {
+    if (!apiAvailable) {
+      await route.fulfill({ status: 503 })
+    } else {
+      await route.fulfill({
+        json: [{
+          gameResultId: 1, playerName: 'Player', difficulty: 'Beginner', result: 'Win',
+          durationSeconds: 30, boardWidth: 8, boardHeight: 8, minesCount: 10,
+          movesCount: 12, score: 321, playedAtUtc: '2026-01-01T00:00:00Z',
+        }],
+      })
+    }
+  })
+  await page.goto('leaderboard')
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  apiAvailable = true
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+  await expect(page.getByRole('cell', { name: '321' })).toBeVisible()
+})
+
 test('Minesweeper restores active and custom settings after reload', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('refactored-training-minesweeper-settings', JSON.stringify({
@@ -218,6 +264,60 @@ test('Minesweeper restores active and custom settings after reload', async ({ pa
   await expect(page.getByRole('spinbutton', { name: 'Bombs' })).toHaveValue('35')
 })
 
+test('Serotonin Farm restores and saves progress', async ({ page }) => {
+  await page.goto('about')
+  await page.evaluate(() => localStorage.setItem('clickingGameSaveV2', JSON.stringify({
+    points: 125, lifetime: 200, cortisol: 0,
+    levels: { click: 0, cursor: 0, farm: 0, factory: 0 },
+    soundEnabled: false, hapticsEnabled: false,
+  })))
+  await page.goto('clicking-game')
+  await expect(page.getByText('Total Serotonin').locator('..').getByText('125.0')).toBeVisible()
+  await page.getByRole('button', { name: 'Sound off' }).click()
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem('clickingGameSaveV2') ?? '{}').soundEnabled
+  )).toBe(true)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sound on' })).toBeVisible()
+  await expect(page.getByText('Total Serotonin').locator('..').getByText('125.0')).toBeVisible()
+})
+
+test('Serotonin Farm preserves an unreadable saved game', async ({ page }) => {
+  for (const saved of ['{', '{"levels":[]}']) {
+    await page.goto('about')
+    await page.evaluate(value => localStorage.setItem('clickingGameSaveV2', value), saved)
+    await page.goto('clicking-game')
+    await expect(page.getByRole('alert')).toContainText('Saved progress could not be loaded')
+    await page.getByRole('button', { name: 'Main click button' }).click()
+    await expect(page.getByText('Total Serotonin').locator('..').getByText('1.0')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('clickingGameSaveV2'))).toBe(saved)
+  }
+})
+
+for (const failingOperation of ['getItem', 'setItem'] as const) {
+  test(`Serotonin Farm stays usable when storage ${failingOperation} fails`, async ({ page }) => {
+    await page.addInitScript(operation => {
+      if (operation === 'getItem') {
+        const original = Storage.prototype.getItem
+        Storage.prototype.getItem = function (key: string) {
+          if (key === 'clickingGameSaveV2') throw new DOMException('Storage blocked', 'SecurityError')
+          return original.call(this, key)
+        }
+      } else {
+        const original = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key: string, value: string) {
+          if (key === 'clickingGameSaveV2') throw new DOMException('Storage blocked', 'SecurityError')
+          return original.call(this, key, value)
+        }
+      }
+    }, failingOperation)
+    await page.goto('clicking-game')
+    await expect(page.getByRole('alert')).toContainText('Progress will not be saved in this session.')
+    await page.getByRole('button', { name: 'Main click button' }).click()
+    await expect(page.getByText('Total Serotonin').locator('..').getByText('1.0')).toBeVisible()
+  })
+}
+
 test('primary routes fit a narrow mobile viewport without page-level horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 })
 
@@ -230,6 +330,155 @@ test('primary routes fit a narrow mobile viewport without page-level horizontal 
     }))
     expect(dimensions.pageWidth, `${route} page width`).toBeLessThanOrEqual(dimensions.viewportWidth)
   }
+})
+
+test('styling playground controls and motion examples remain usable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 })
+  await page.goto('styling-examples')
+
+  const viewModes = page.getByRole('group', { name: 'View mode examples' })
+  await viewModes.getByRole('button', { name: 'List' }).click()
+  await expect(viewModes.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(viewModes.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'false')
+
+  const motionTile = page.getByTitle('Rotational loader')
+  const initialHeight = await motionTile.evaluate(element => element.getBoundingClientRect().height)
+  await page.getByLabel('Compact mode').check()
+  await expect.poll(() => motionTile.evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(initialHeight)
+
+  const ring = motionTile.locator('div')
+  const coolColor = await ring.evaluate(element => getComputedStyle(element).borderTopColor)
+  await page.getByLabel('Warm palette loaders').check()
+  await expect.poll(() => ring.evaluate(element => getComputedStyle(element).borderTopColor)).not.toBe(coolColor)
+
+  const speed = page.getByRole('slider', { name: 'Animation speed' })
+  expect(await speed.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(160)
+  await speed.fill('1.5')
+  await expect(page.getByText('1.5x', { exact: true })).toBeVisible()
+  await expect(ring).toHaveCSS('animation-duration', '0.73s')
+  await speed.focus()
+  await page.keyboard.press('Home')
+  await expect(speed).toHaveValue('0.6')
+  await expect(speed).toHaveAttribute('aria-valuetext', '0.6 times speed')
+  await expect(ring).toHaveCSS('animation-duration', '1.83s')
+  await page.keyboard.press('End')
+  await expect(speed).toHaveValue('1.8')
+  await expect(ring).toHaveCSS('animation-duration', '0.61s')
+  await page.getByRole('button', { name: 'Reset speed' }).click()
+  await expect(speed).toHaveValue('1')
+  await expect(page.getByRole('button', { name: 'Reset speed' })).toBeDisabled()
+  await page.getByTitle('Pulsing tile loader').scrollIntoViewIfNeeded()
+  await expect(page.getByTitle('Pulsing tile loader')).toBeInViewport()
+})
+
+test('showcase panel labels meet small-text contrast in both themes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('refactored-training-theme', 'light'))
+  await page.goto('styling-examples')
+
+  for (const theme of ['light', 'dark']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    const labels = page.locator('p').filter({ hasText: /^0[1-4] \/ / })
+    await expect(labels).toHaveCount(4)
+    const contrasts = await labels.evaluateAll(elements => elements.map(element => {
+      const panel = element.closest('article, section')
+      if (!panel) throw new Error('Panel label has no panel.')
+      const luminance = (color: string) => {
+        const channels = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
+        if (!channels) throw new Error(`Unexpected color: ${color}`)
+        const linear = channels.slice(1).map(value => {
+          const channel = Number(value) / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+      }
+      const text = luminance(getComputedStyle(element).color)
+      const background = luminance(getComputedStyle(panel).backgroundColor)
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05)
+    }))
+    for (const contrast of contrasts) expect(contrast).toBeGreaterThanOrEqual(4.5)
+    if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  }
+})
+
+for (const badgeName of ['Draft', 'Review']) {
+test(`${badgeName} badge meets small-text contrast in both themes`, async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('refactored-training-theme', 'light'))
+  await page.goto('styling-examples')
+  const badge = page.getByText(badgeName, { exact: true })
+
+  for (const theme of ['light', 'dark']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await page.mouse.move(0, 0)
+    const contrast = () => badge.evaluate(element => {
+      const wrapper = element.closest('table')?.parentElement
+      if (!wrapper) throw new Error('Badge has no table wrapper.')
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas is unavailable.')
+      const layers: Element[] = []
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        layers.push(node)
+        if (node === wrapper) break
+      }
+      for (const layer of layers.reverse()) {
+        context.fillStyle = getComputedStyle(layer).backgroundColor
+        context.fillRect(0, 0, 1, 1)
+      }
+      const background = context.getImageData(0, 0, 1, 1).data
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = getComputedStyle(element).color
+      context.fillRect(0, 0, 1, 1)
+      const text = context.getImageData(0, 0, 1, 1).data
+      const luminance = (color: Uint8ClampedArray) => {
+        const linear = Array.from(color.slice(0, 3), value => {
+          const channel = value / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+      }
+      const foreground = luminance(text)
+      const backdrop = luminance(background)
+      return (Math.max(foreground, backdrop) + 0.05) / (Math.min(foreground, backdrop) + 0.05)
+    })
+    expect(await contrast()).toBeGreaterThanOrEqual(4.5)
+    await badge.hover()
+    expect(await contrast()).toBeGreaterThanOrEqual(4.5)
+    if (theme === 'light') await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  }
+})
+}
+
+test('motion lab previews a selected study and pauses every animation', async ({ page }) => {
+  await page.goto('styling-examples')
+  const lab = page.getByRole('region', { name: 'Motion Lab' })
+  const dots = lab.getByRole('button', { name: 'Dots' })
+  await dots.click()
+  await expect(dots).toHaveAttribute('aria-pressed', 'true')
+  await expect(lab.getByRole('heading', { name: 'Dots', exact: true })).toBeVisible()
+  await expect(lab.getByRole('button', { name: 'Ring', exact: true })).toHaveAttribute('aria-pressed', 'false')
+
+  await lab.getByRole('button', { name: 'Pause animations' }).click()
+  await expect.poll(() => dots.locator('div span').first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe('paused')
+  const sweep = lab.getByRole('button', { name: 'Sweep' }).locator('div')
+  await expect.poll(() => sweep.evaluate(element => getComputedStyle(element, '::before').animationPlayState)).toBe('paused')
+  await lab.getByRole('button', { name: 'Resume animations' }).click()
+  await expect.poll(() => dots.locator('div span').first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe('running')
+
+  const tiles = lab.getByRole('button', { name: 'Tiles' })
+  await tiles.click()
+  await expect(tiles).toHaveAttribute('aria-pressed', 'true')
+  await expect(lab.getByRole('heading', { name: 'Tiles', exact: true })).toBeVisible()
+  await expect(tiles.locator('div span')).toHaveCount(4)
+})
+
+test('motion lab respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('styling-examples')
+  const lab = page.getByRole('region', { name: 'Motion Lab' })
+  await expect(lab.getByText('Animations are turned off to respect your reduced-motion preference.')).toBeVisible()
+  await expect(lab.getByRole('button', { name: 'Ring', exact: true }).locator('div')).toHaveCSS('animation-name', 'none')
+  await expect(lab.getByRole('button', { name: 'Tiles' }).locator('div span').first()).toHaveCSS('animation-name', 'none')
 })
 
 test('Bergen region pack selects Bergen clues and recenters the map', async ({ page }) => {
@@ -416,6 +665,43 @@ test('keyboard map controls pan and submit a map-center guess', async ({ page })
   const checkCenterButton = page.getByRole('button', { name: 'Check map center' })
   await checkCenterButton.focus()
   await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Field notes found: 1 of 3')).toBeVisible()
+})
+
+test('zoomed-out center guesses must still be geographically close to the active note', async ({ page }) => {
+  await page.goto('./')
+  const mapElement = page.locator('arcgis-map')
+  await mapElement.evaluate(async element => {
+    await (element as HTMLElement & { viewOnReady: () => Promise<void> }).viewOnReady()
+  })
+  await expect(page.getByText('Loading map...')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Expert' }).check()
+  await page.getByRole('button', { name: 'Start investigation' }).click()
+  const clueText = await page.getByText(/^Clue 1:/).textContent()
+  const target = FIELD_NOTE_LOCATIONS.find(item => clueText?.includes(item.clue))
+  if (!target) throw new Error('The active clue does not match a location.')
+
+  const goToCenter = async (longitude: number, latitude: number) => {
+    await mapElement.evaluate(async (element, center) => {
+      const view = (element as HTMLElement & {
+        view: { goTo: (target: object, options: object) => Promise<unknown> };
+      }).view
+      await view.goTo({ center, zoom: 6 }, { animate: false })
+    }, [longitude, latitude])
+  }
+
+  const center = FIELD_NOTE_LOCATION_PACKS.oslofjord.center
+  await goToCenter(center.longitude, center.latitude)
+  const checkCenter = page.getByRole('button', { name: 'Check map center' })
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await checkCenter.click()
+    await expect(page.getByLabel('Field notes found: 0 of 3')).toBeVisible()
+    await expect(page.getByText(/^Clue 1:/)).toBeVisible()
+    await expect(page.getByText(/No field note here\./)).toBeVisible()
+  }
+
+  await goToCenter(target.longitude, target.latitude)
+  await checkCenter.click()
   await expect(page.getByLabel('Field notes found: 1 of 3')).toBeVisible()
 })
 

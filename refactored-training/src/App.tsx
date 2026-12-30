@@ -17,10 +17,13 @@ type Theme = 'light' | 'dark'
 const THEME_STORAGE_KEY = 'refactored-training-theme'
 
 function getInitialTheme(): Theme {
-  const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
-
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    return savedTheme
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      return savedTheme
+    }
+  } catch (error) {
+    console.error('Could not read the saved theme preference.', error)
   }
 
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -33,7 +36,11 @@ function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     document.documentElement.style.colorScheme = theme
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch (error) {
+      console.error('Could not save the theme preference.', error)
+    }
   }, [theme])
 
   useEffect(() => {
@@ -59,6 +66,7 @@ function App() {
 
   return (
     <Router basename={import.meta.env.BASE_URL}>
+      <a className="skipLink" href="#main-content">Skip to main content</a>
       <Header
         theme={theme}
         onToggleTheme={() => setTheme(currentTheme => (currentTheme === 'light' ? 'dark' : 'light'))}
@@ -80,7 +88,7 @@ function App() {
           ))}
         </section>
       )}
-      <main className="appContent">
+      <main id="main-content" className="appContent" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<MapWidget />} />
           <Route path="/about" element={<About />} />

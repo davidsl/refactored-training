@@ -32,6 +32,7 @@ export default defineConfig({
         {
           src: 'node_modules/@arcgis/core/assets',
           dest: '',
+          rename: { stripBase: 3 },
         },
       ],
     }),

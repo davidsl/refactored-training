@@ -323,21 +323,6 @@
   background: color-mix(in srgb, var(--surface-strong) 90%, transparent);
 }
 
-.speedControl {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.28rem 0.5rem;
-  font-size: 0.78rem;
-}
-
-.speedControl input {
-  width: 110px;
-  accent-color: var(--primary);
-}
-
 .loaderGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -591,24 +576,26 @@
   border-color: var(--loader-warm-b);
 }
 
-.loaderCube {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  box-shadow:
-    0 0 0 0 var(--loader-cool-a),
-    14px 0 0 0 rgba(31, 133, 255, 0.38),
-    0 14px 0 0 rgba(19, 201, 149, 0.38),
-    14px 14px 0 0 rgba(95, 125, 255, 0.38);
-  animation: cube calc(var(--demo-spin-duration) * 1.35) steps(1) infinite;
+.loaderTiles {
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
+  gap: 4px;
 }
 
-.loaderPanelWarm .loaderCube {
-  box-shadow:
-    0 0 0 0 var(--loader-warm-a),
-    14px 0 0 0 rgba(255, 139, 61, 0.4),
-    0 14px 0 0 rgba(255, 93, 120, 0.4),
-    14px 14px 0 0 rgba(255, 177, 61, 0.4);
+.loaderTiles span {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--loader-cool-b);
+  animation: tilePulse calc(var(--demo-spin-duration) * 1.5) ease-in-out infinite;
+}
+
+.loaderTiles span:nth-child(2) { animation-delay: 0.15s; }
+.loaderTiles span:nth-child(3) { animation-delay: 0.45s; }
+.loaderTiles span:nth-child(4) { animation-delay: 0.3s; }
+
+.loaderPanelWarm .loaderTiles span {
+  background: var(--loader-warm-a);
 }
 
 @keyframes spin {
@@ -659,12 +646,9 @@
   }
 }
 
-@keyframes cube {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(2px, 0); }
-  50% { transform: translate(2px, 2px); }
-  75% { transform: translate(0, 2px); }
-  100% { transform: translate(0, 0); }
+@keyframes tilePulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 @media (max-width: 1060px) {
@@ -717,12 +701,961 @@
     font-size: 0.62rem;
   }
 
-  .speedControl input {
-    width: 84px;
+}
+
+/* Showcase layout */
+:global(.appContent) > .examplesPage {
+  display: block;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
+.hero {
+  position: relative;
+  min-height: 15rem;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #193e40;
+  color: #f5f6e9;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  max-width: 44rem;
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.eyebrow,
+.panelEyebrow {
+  margin: 0;
+  color: var(--primary-strong);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.hero .eyebrow {
+  color: #e6ba9b;
+}
+
+.hero .eyebrow span {
+  color: #a4c1b6;
+}
+
+.hero h2 {
+  margin: 0.75rem 0 0;
+  font-size: clamp(2.2rem, 4vw, 3.7rem);
+  line-height: 1.05;
+}
+
+.heroText {
+  max-width: 38rem;
+  margin-top: 0.9rem;
+  color: #c5d5cd;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.heroChips {
+  justify-content: flex-start;
+  margin-top: 1.5rem;
+}
+
+.chip {
+  border-color: rgba(224, 240, 227, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2eee4;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.32rem 0.72rem;
+}
+
+.heroArt {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 38%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroOrbit {
+  position: absolute;
+  top: 50%;
+  right: 12%;
+  width: 18rem;
+  aspect-ratio: 1;
+  border: 1px solid rgba(201, 224, 207, 0.25);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.heroOrbit::before,
+.heroOrbit::after {
+  position: absolute;
+  content: '';
+  border: 1px solid rgba(201, 224, 207, 0.18);
+  border-radius: 50%;
+}
+
+.heroOrbit::before {
+  inset: 2rem;
+}
+
+.heroOrbit::after {
+  inset: 4rem;
+  background: rgba(131, 200, 192, 0.08);
+}
+
+.heroOrb {
+  position: absolute;
+  z-index: 1;
+  top: 4%;
+  left: 18%;
+  width: 2.3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e7aa85;
+}
+
+.heroStar {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #d3e6cf;
+  font-size: 5rem;
+  line-height: 1;
+}
+
+.heroArtLabel {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.2rem;
+  color: #adc8bc;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.panel,
+.loaderPanel {
+  min-width: 0;
+  display: block;
+  padding: clamp(1.15rem, 2vw, 1.6rem);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-strong);
+}
+
+.panelHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.panel h3,
+.loaderHeader h3 {
+  margin: 0.3rem 0 0;
+  color: var(--text-strong);
+  font-size: 1.25rem;
+}
+
+.panelDescription {
+  margin: 0.4rem 0 1.3rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.panelIcon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-strong));
+  color: var(--primary-strong);
+  font-size: 1.1rem;
+}
+
+.controlsSection {
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+}
+
+.controlsLabel,
+.mockLabel {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.buttonRow {
+  gap: 0.5rem;
+}
+
+.primaryButton,
+.ghostButton,
+.warningButton {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.78rem;
+}
+
+.primaryButton {
+  background: var(--primary);
+}
+
+.controlsFieldGrid {
+  gap: 0.7rem;
+}
+
+.controlsField {
+  gap: 0.35rem;
+  font-size: 0.76rem;
+}
+
+.controlsInput,
+.controlsSelect {
+  min-height: 2.6rem;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.segmentGroup {
+  max-width: 25rem;
+  padding: 0.2rem;
+  gap: 0.2rem;
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface-strong));
+}
+
+.segmentButton {
+  min-height: 2.2rem;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.segmentButton + .segmentButton {
+  border-left: 0;
+}
+
+.segmentButtonActive {
+  background: var(--surface-strong);
+  color: var(--primary-strong);
+  box-shadow: 0 2px 8px rgba(17, 31, 32, 0.12);
+}
+
+.toggleGroup {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1.3rem;
+}
+
+.toggle {
+  min-height: 3rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.toggle input {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.cardPreview {
+  min-height: 12rem;
+  justify-content: space-between;
+  padding: 1.2rem;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface-strong));
+}
+
+.challengeTag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--primary-strong);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.challengeTag span {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.cardPreview strong {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.2rem;
+}
+
+.cardPreview .primaryButton {
+  align-self: flex-start;
+}
+
+.cardPreview .primaryButton span {
+  margin-left: 0.7rem;
+}
+
+.modalMock {
+  margin-top: 0.7rem;
+  padding: 1rem 1.1rem;
+  box-shadow: none;
+}
+
+.modalTitle {
+  margin: 0.35rem 0 0.2rem;
+  font-family: 'Manrope', sans-serif;
+}
+
+.modalMock p {
+  margin-bottom: 0.8rem;
+}
+
+.tablePanel {
+  grid-column: 1 / -1;
+}
+
+.tableHolder {
+  overflow: auto;
+}
+
+.tableHolder > div {
+  height: auto;
+}
+
+.statusBadge {
+  min-width: 4.5rem;
+  padding: 0.25rem 0.6rem;
+}
+
+.badgeReady {
+  color: var(--primary-strong);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.badgeReview {
+  color: var(--primary-strong);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.badgeDraft {
+  color: var(--primary-strong);
+  background: color-mix(in srgb, var(--text-muted) 13%, transparent);
+}
+
+.loaderPanel {
+  margin-top: 1rem;
+}
+
+.loaderPanelWarm {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface-strong));
+}
+
+.loaderHeader {
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.loaderHeader .panelDescription {
+  margin-bottom: 0.8rem;
+}
+
+.loaderLegend {
+  gap: 0.35rem;
+}
+
+.loaderLegend span {
+  padding: 0.2rem 0.55rem;
+}
+
+.loaderGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1.2rem;
+}
+
+.loaderTile {
+  min-height: 7.5rem;
+  gap: 0.7rem;
+  padding: 1.6rem 0.5rem 0.7rem;
+  background: color-mix(in srgb, var(--primary) 3%, var(--surface-strong));
+}
+
+.loaderTile[data-family]::before {
+  top: 0.55rem;
+  left: 0.55rem;
+  border: 0;
+  background: transparent;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.compactMode .panel,
+.compactMode .loaderPanel {
+  padding: 0.9rem;
+}
+
+.compactMode .grid,
+.compactMode .loaderPanel {
+  margin-top: 0.6rem;
+}
+
+.compactMode .grid,
+.compactMode .loaderGrid {
+  gap: 0.6rem;
+}
+
+.compactMode .loaderTile {
+  min-height: 5.5rem;
+}
+
+@media (max-width: 1060px) {
+  .loaderGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .heroArt {
+    width: 45%;
+    opacity: 0.32;
+  }
+
+  .heroCopy {
+    max-width: 34rem;
+  }
+
+  .heroOrbit {
+    right: -7rem;
+  }
+
+  .heroArtLabel {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid .panel:last-child {
+    grid-column: auto;
+  }
+
+  .controlsFieldGrid,
+  .toggleGroup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loaderHeader {
+    flex-direction: column;
+  }
+
+  .loaderGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .controlsFieldGrid,
+  .toggleGroup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loaderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.motionHeader,
+.motionCollectionHeading,
+.motionFeatureTop,
+.motionFeatureInfo,
+.motionToolbarIntro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.motionHeader {
+  align-items: flex-start;
+  margin-bottom: 1.3rem;
+}
+
+.motionHeader h3 {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+.motionHeader .panelDescription {
+  margin-bottom: 0;
+}
+
+.motionCount,
+.motionCollectionLabel {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.motionCount {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  white-space: nowrap;
+}
+
+.motionCount span {
+  color: var(--accent);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.motionWorkspace {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.85fr) minmax(0, 1.55fr);
+  gap: 0.8rem;
+}
+
+.motionFeature {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1.15rem;
+  border-radius: 12px;
+  background: #193e40;
+  color: #f5f6e9;
+}
+
+.loaderPanelWarm .motionFeature {
+  background: #563a32;
+}
+
+.motionFeatureTop {
+  color: #c3d6c9;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.motionStage {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 15rem;
+  place-items: center;
+  overflow: hidden;
+}
+
+.motionStageOrbit,
+.motionStageOrbit::before,
+.motionStageOrbit::after {
+  position: absolute;
+  border: 1px solid rgba(219, 236, 218, 0.14);
+  border-radius: 50%;
+}
+
+.motionStageOrbit {
+  width: min(14rem, 90%);
+  aspect-ratio: 1;
+}
+
+.motionStageOrbit::before,
+.motionStageOrbit::after {
+  content: '';
+}
+
+.motionStageOrbit::before {
+  inset: 18%;
+}
+
+.motionStageOrbit::after {
+  inset: 36%;
+  background: rgba(224, 242, 222, 0.06);
+}
+
+.motionStageVisual {
+  position: relative;
+  z-index: 1;
+  transform: scale(2.2);
+}
+
+.motionFeatureInfo {
+  align-items: flex-end;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(219, 236, 218, 0.2);
+}
+
+.motionFamily {
+  color: #d9b8a1;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.motionFeatureInfo h4 {
+  margin: 0.3rem 0;
+  color: #f5f6e9;
+  font-size: 1.45rem;
+}
+
+.motionFeatureInfo p {
+  max-width: 24rem;
+  color: #c3d6c9;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.motionFeatureMark {
+  color: #d9b8a1;
+  font-size: 1.5rem;
+}
+
+.motionCollection {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 3%, var(--surface-strong));
+}
+
+.motionCollectionHeading {
+  align-items: flex-end;
+}
+
+.motionCollectionHeading h4 {
+  margin: 0.2rem 0 0;
+  font-size: 1rem;
+}
+
+.motionCollectionHint {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.motionCollection .loaderGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.motionCollection .loaderTile {
+  position: relative;
+  min-width: 0;
+  min-height: 7rem;
+  gap: 0.65rem;
+  padding: 1.25rem 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.motionCollection .loaderTile:hover {
+  border-color: var(--primary);
+}
+
+.motionCollection .loaderTileSelected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface-strong));
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.motionCollection .loaderTile > span:last-child {
+  color: var(--text-strong);
+  font-size: 0.72rem;
+}
+
+.motionCollection .loaderTile .motionIndex {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.motionToolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.8rem;
+  padding: 1.15rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 3%, var(--surface-strong));
+}
+
+.motionToolbarIntro {
+  justify-content: flex-start;
+  gap: 0.7rem;
+}
+
+.motionToolbarIcon {
+  display: grid;
+  width: 2.3rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-strong));
+  color: var(--primary-strong);
+  font-size: 1.4rem;
+}
+
+.motionToolbarIntro strong {
+  color: var(--text-strong);
+  font-size: 0.8rem;
+}
+
+.motionToolbarIntro p {
+  font-size: 0.72rem;
+}
+
+.motionToolbarControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.speedControl {
+  min-width: 0;
+}
+
+.speedHeading,
+.speedScale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.speedHeading label {
+  color: var(--text-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.speedHeading output {
+  min-width: 3.2rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-strong);
+  color: var(--primary-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.speedControl input {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.speedControl input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--primary) var(--speed-progress), color-mix(in srgb, var(--primary) 18%, var(--surface-strong)) var(--speed-progress));
+}
+
+.speedControl input::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-strong));
+}
+
+.speedControl input::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.speedControl input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  appearance: none;
+  border: 3px solid var(--surface-strong);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.speedControl input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--surface-strong);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.speedScale {
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.motionActions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.motionPauseButton {
+  min-height: 2.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.motionPauseButton:hover {
+  border-color: var(--primary);
+}
+
+.motionPauseButton span {
+  margin-right: 0.2rem;
+  color: var(--primary-strong);
+}
+
+.motionResetButton {
+  min-height: 2rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.motionResetButton:disabled {
+  color: var(--text-muted);
+  opacity: 0.65;
+  cursor: default;
+}
+
+.motionPaused .motionStageVisual *,
+.motionPaused .motionStageVisual *::before,
+.motionPaused .motionStageVisual *::after,
+.motionPaused .loaderTile *,
+.motionPaused .loaderTile *::before,
+.motionPaused .loaderTile *::after {
+  animation-play-state: paused;
+}
+
+.compactMode .motionCollection .loaderTile {
+  min-height: 5.5rem;
+}
+
+.reducedMotionNote {
+  display: none;
+  margin-top: 0.7rem;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .motionWorkspace {
+    grid-template-columns: 1fr;
+  }
+
+  .motionStage {
+    min-height: 12rem;
+  }
+
+  .motionToolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .motionHeader {
+    flex-direction: column;
+  }
+
+  .motionCollection {
+    padding: 0.75rem;
+  }
+
+  .motionCollection .loaderGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .motionCollectionHint {
+    display: none;
+  }
+
+  .motionToolbarControls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+
+  .motionActions {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 340px) {
+  .motionCollection .loaderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reducedMotionNote {
+    display: block;
+  }
   .loaderRing,
   .loaderDots span,
   .loaderBars span,
@@ -735,7 +1668,7 @@
   .loaderSweep::before,
   .loaderRipple,
   .loaderRipple::after,
-  .loaderCube {
+  .loaderTiles span {
     animation: none !important;
   }
 }
